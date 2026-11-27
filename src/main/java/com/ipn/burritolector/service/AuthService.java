@@ -34,7 +34,12 @@ public class AuthService {
     }
 
     public AuthResponse login(LoginRequest req, Rol rolRequerido) {
-        Usuario u = usuarios.findByCorreo(req.correo().trim().toLowerCase())
+        if (req.correo() == null || req.clave() == null) {
+            throw ApiException.noAutorizado("Correo o clave incorrectos");
+        }
+        String correo = req.correo().trim().toLowerCase();
+
+        Usuario u = usuarios.findByCorreo(correo)
                 .filter(x -> x.getRol() == rolRequerido)
                 .filter(x -> encoder.matches(req.clave(), x.getClave()))
                 .orElseThrow(() -> ApiException.noAutorizado("Correo o clave incorrectos"));
@@ -42,7 +47,13 @@ public class AuthService {
     }
 
     private AuthResponse respuesta(Usuario u) {
-        return new AuthResponse(jwtService.generar(u), "Bearer", u.getId(),
-                u.getNombreCompleto(), u.getCorreo(), u.getRol().name());
+        return new AuthResponse(
+                jwtService.generar(u),
+                "Bearer",
+                u.getId(),
+                u.getNombreCompleto(),
+                u.getCorreo(),
+                u.getRol().name()
+        );
     }
 }
