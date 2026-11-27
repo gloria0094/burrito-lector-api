@@ -26,9 +26,10 @@ public class DataInitializer implements CommandLineRunner {
     @Override
     public void run(String... args) {
         if (!usuarios.existsByCorreo(adminCorreo.toLowerCase())) {
-            Usuario admin = new Usuario();
+            String correoAdmin = adminCorreo.trim().toLowerCase();
+            Usuario admin = usuarios.findByCorreo(correoAdmin).orElseGet(Usuario::new);
             admin.setNombreCompleto(adminNombre);
-            admin.setCorreo(adminCorreo.toLowerCase());
+            admin.setCorreo(correoAdmin);
             admin.setClave(encoder.encode(adminClave));
             admin.setRol(Rol.ADMIN);
             usuarios.save(admin);
